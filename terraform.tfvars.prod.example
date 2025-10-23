@@ -1,0 +1,93 @@
+################################################################################
+# Production Environment Configuration
+# Copy this file to terraform.tfvars and customize as needed
+################################################################################
+
+environment = "prod"
+region      = "us-east-1"
+clusterName = "vprofile-eks-prod"
+
+################################################################################
+# VPC Configuration
+################################################################################
+
+vpc_name                 = "vprofile-eks-prod"
+vpc_cidr                 = "10.0.0.0/16"
+availability_zones_count = 3
+private_subnets          = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+public_subnets           = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+
+# High availability for production
+single_nat_gateway = false  # Use one NAT Gateway per AZ
+enable_nat_gateway = true
+
+################################################################################
+# EKS Cluster Configuration
+################################################################################
+
+cluster_version                 = "1.28"
+cluster_endpoint_public_access  = true
+cluster_endpoint_private_access = true
+
+################################################################################
+# EKS Node Group Configuration
+################################################################################
+
+# Production-sized instances
+node_group_1_instance_types = ["t3.large"]
+node_group_1_min_size       = 3
+node_group_1_max_size       = 10
+node_group_1_desired_size   = 3
+
+node_group_2_instance_types = ["t3.large"]
+node_group_2_min_size       = 2
+node_group_2_max_size       = 8
+node_group_2_desired_size   = 2
+
+node_disk_size = 50
+
+# Production should NOT use spot instances
+use_spot_instances = false
+
+################################################################################
+# Managed Services (Enabled for Production)
+################################################################################
+
+# RDS MySQL
+enable_rds                    = true
+rds_instance_class            = "db.r5.large"
+rds_allocated_storage         = 100
+rds_engine_version            = "8.0"
+rds_multi_az                  = true
+rds_backup_retention_period   = 30
+
+# ElastiCache Memcached
+enable_elasticache            = true
+elasticache_node_type         = "cache.r5.large"
+elasticache_num_cache_nodes   = 2
+
+# Amazon MQ (RabbitMQ)
+enable_amazon_mq              = true
+mq_instance_type              = "mq.m5.large"
+mq_deployment_mode            = "CLUSTER_MULTI_AZ"
+
+################################################################################
+# Monitoring
+################################################################################
+
+enable_cloudwatch_logs        = true
+cloudwatch_log_retention_days = 30
+
+################################################################################
+# Tags
+################################################################################
+
+common_tags = {
+  Project      = "VProfile"
+  Environment  = "Production"
+  ManagedBy    = "Terraform"
+  Owner        = "Platform Team"
+  CostCenter   = "Production"
+  Compliance   = "SOC2"
+  BackupPolicy = "Daily"
+}

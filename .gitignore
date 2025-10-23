@@ -1,0 +1,19 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+!terraform.tfvars.example
+
+# Credentials
+*.pem
+*.key
+kubeconfig
+
+# IDE
+.idea/
+.vscode/
+
+# Temp
+terraform-outputs.json
+ingress-url.txt
